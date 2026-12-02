@@ -14,20 +14,21 @@ nav{display:flex;gap:7px;flex-wrap:wrap}
 button,select{cursor:pointer;border:0;border-radius:11px;padding:12px;background:#303c70;color:white;font-weight:bold}
 button:hover{filter:brightness(1.2)}
 button.active{background:#824bfa}
-main{max-width:1050px;margin:auto;padding:20px}
+main{max-width:1100px;margin:auto;padding:20px}
 .panel{background:#1b2447;border:1px solid #414d83;border-radius:18px;padding:20px;margin-bottom:18px}
 h1,h2{text-align:center}
-.hero{text-align:center;padding:25px 10px}
+.hero{text-align:center;padding:30px 10px}
 .hero h1{font-size:clamp(35px,7vw,60px);color:#c7a3ff}
-.animal{font-size:100px;min-height:140px;display:flex;align-items:center;justify-content:center}
+.animal{font-size:34px;font-weight:900;min-height:120px;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}
 .roll{font-size:27px;padding:17px 65px;border-radius:50px;background:linear-gradient(100deg,#783cff,#bd52ff);box-shadow:0 0 25px #884cff}
 .result{font-size:23px;font-weight:bold;margin:16px}
 .stats{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;color:#d1d9ff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
-.animal-card{background:#27335d;border-radius:14px;padding:15px;text-align:center;border:1px solid #48568c}
-.emoji{font-size:43px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.animal-card{background:#27335d;border-radius:14px;padding:14px;text-align:center;border:1px solid #48568c;overflow-wrap:anywhere}
+.animal-card b{font-size:14px}
 .animal-card small{display:block;color:#c5cce7;margin-top:6px}
 .common{color:#ddd}.rare{color:#55caff}.epic{color:#d18bff}.mythic{color:#ffca55}.secret{color:#ff6464}.special{color:#83ff75}
+.ultra{border:1px solid #ffcf65;background:linear-gradient(140deg,#42345d,#30284e)}
 .row{display:flex;justify-content:space-between;gap:10px;padding:12px;border-bottom:1px solid #3d486d}
 .hidden{display:none!important}
 .money{color:#7dffb0;font-size:25px;font-weight:bold}
@@ -37,107 +38,188 @@ h1,h2{text-align:center}
 .shopbutton{background:linear-gradient(100deg,#167e61,#22b77d);width:100%;margin-top:10px}
 .note{color:#aab4db;font-size:13px;text-align:center}
 button:disabled{opacity:.5;cursor:wait}
+details{background:#202c50;border-radius:12px;margin:10px 0;padding:12px}
+summary{cursor:pointer;font-weight:bold;padding:5px}
+.search{width:100%;padding:13px;border-radius:10px;background:#10152d;border:1px solid #48568c;color:white;margin-bottom:15px}
 footer{text-align:center;color:#8490b9;padding:25px}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">🐾 Animal RNG</div>
+<div class="logo">ANIMAL RNG</div>
 <nav>
-<button class="active" onclick="showPage('home',this)">ホーム</button>
-<button onclick="showPage('book',this)">📖 図鑑</button>
-<button onclick="showPage('odds',this)">📊 確率</button>
-<button onclick="showPage('pets',this)">🐾 ペット編成</button>
-<button onclick="showPage('shop',this)">🛒 ショップ</button>
+<button class="active" onclick="showPage('home',this)">HOME</button>
+<button onclick="showPage('book',this)">COLLECTION</button>
+<button onclick="showPage('odds',this)">ODDS</button>
+<button onclick="showPage('pets',this)">PETS</button>
+<button onclick="showPage('shop',this)">SHOP</button>
 </nav>
 </header>
 
 <main>
 <div class="panel">
 <div class="stats">
-<span>💰 所持金: <b class="money" id="money">$0</b></span>
-<span>🍀 Luck: <b id="luck">0</b> / 10,000</span>
-<span>🎟 Roll: <b id="rolls">0</b></span>
-<span>🐾 発見: <b id="found">0</b></span>
+<span>MONEY: <b class="money" id="money">$0</b></span>
+<span>LUCK: <b id="luck">0</b> / 10,000</span>
+<span>ROLLS: <b id="rolls">0</b></span>
+<span>DISCOVERED: <b id="found">0</b> / 140</span>
 </div>
 <div class="stats" style="margin-top:12px">
-<span>💵 毎秒収益: <b id="income">$0</b></span>
+<span>INCOME: <b id="income">$0 / SEC</b></span>
 </div>
 </div>
 
 <section id="home">
 <div class="panel hero">
 <h1>ANIMAL RNG</h1>
-<p>運を試して、すべての動物を集めよう！</p>
-<div class="animal" id="animal">🐾</div>
-<div class="result" id="result">準備はいい？</div>
-<button class="roll" id="rollBtn" onclick="roll()">ROLL!</button>
-<p class="note">1回の抽選は無料！</p>
+<p>COLLECT ALL 140 ANIMALS</p>
+<div class="animal" id="animal">READY?</div>
+<div class="result" id="result">WELCOME TO ANIMAL RNG</div>
+<button class="roll" id="rollBtn" onclick="roll()">ROLL</button>
+<p class="note">FREE ROLL</p>
 </div>
 <div class="panel">
-<h2>🌟 レア度別確率</h2>
+<h2>RARITY</h2>
 <div id="miniOdds"></div>
 </div>
 </section>
 
 <section id="book" class="hidden">
 <div class="panel">
-<h1>📖 ANIMAL図鑑</h1>
-<p class="note">入手した動物と所持数・収益を確認しよう。</p>
-<h2 id="bookCount">0 / 12</h2>
-<div class="grid" id="bookGrid"></div>
+<h1>COLLECTION</h1>
+<p class="note">YOUR DISCOVERED ANIMALS</p>
+<input class="search" id="bookSearch" placeholder="Search animal name..." oninput="makeBook()">
+<div id="bookCount" style="text-align:center;margin-bottom:15px">0 / 140</div>
+<div id="bookGrid"></div>
 </div>
 </section>
 
 <section id="odds" class="hidden">
 <div class="panel">
-<h1>📊 排出確率</h1>
-<p class="note">現在のLuckを反映した確率です。</p>
+<h1>DROP RATES</h1>
+<p class="note">ALL ANIMAL PROBABILITIES · CURRENT LUCK</p>
 <div id="allOdds"></div>
 </div>
 </section>
 
 <section id="pets" class="hidden">
 <div class="panel">
-<h1>🐾 ペット編成</h1>
-<p class="note">所持している動物から最大3体を選ぼう。同じ動物は所持数まで選べます。</p>
+<h1>PET EQUIPMENT</h1>
+<p class="note">CHOOSE UP TO 3 OWNED ANIMALS</p>
 <div class="slots" id="slots"></div>
-<h2>現在の合計収益</h2>
-<div class="money" style="text-align:center" id="petIncome">$0 / 秒</div>
-<button onclick="saveEquipment()" class="shopbutton">編成を保存</button>
+<h2>TOTAL INCOME</h2>
+<div class="money" style="text-align:center" id="petIncome">$0 / SEC</div>
+<button onclick="saveEquipment()" class="shopbutton">SAVE EQUIPMENT</button>
 </div>
 </section>
 
 <section id="shop" class="hidden">
 <div class="panel">
-<h1>🛒 Luck SHOP</h1>
-<p class="note">お金を使ってLuckを強化しよう！強化するほど価格が上がります。</p>
+<h1>LUCK SHOP</h1>
+<p class="note">UPGRADE YOUR LUCK WITH MONEY</p>
 <div style="text-align:center">
-<p>現在のLuck</p>
+<p>YOUR LUCK</p>
 <div class="money" id="shopLuck">0 / 10,000</div>
-<p>次の強化費用</p>
+<p>NEXT UPGRADE COST</p>
 <div class="money" id="shopCost">$50</div>
-<button class="shopbutton" id="buyBtn" onclick="buyLuck()">🍀 Luckを +1 強化する</button>
+<button class="shopbutton" id="buyBtn" onclick="buyLuck()">UPGRADE LUCK +1</button>
 <p class="note" id="shopMessage"></p>
 </div>
 </div>
 </section>
 </main>
-<footer>ANIMAL RNG · Collect Your Animals!</footer>
+
+<footer>ANIMAL RNG · COLLECT YOUR ANIMALS</footer>
 
 <script>
 const MAX_LUCK=10000;
 const BASE_SPECIAL=0.00001;
 const MAX_SPECIAL=0.001;
 
+function createAnimals(names,baseIncome,step=0){
+return names.map((name,i)=>({
+name,
+income:baseIncome+(step?i%step:0),
+weight:1,
+ultra:false
+}));
+}
+
 const rarities=[
-{name:"COMMON",chance:75,css:"common",animals:[["🐶","DOG",1],["🐱","CAT",2],["🐰","RABBIT",3],["🐔","CHICKEN",4]]},
-{name:"RARE",chance:20,css:"rare",animals:[["🦊","FOX",10],["🐼","PANDA",15]]},
-{name:"EPIC",chance:4.9998,css:"epic",animals:[["🐯","TIGER",50],["🦁","LION",75]]},
-{name:"MYTHIC",chance:0.0001,css:"mythic",animals:[["🐉","DRAGON",500]]},
-{name:"SECRET",chance:0.00009,css:"secret",animals:[["🦄","UNICORN",5000]]},
-{name:"SPECIAL",chance:0.00001,css:"special",animals:[["🐲","CELESTIAL DRAGON",50000]]}
+{
+name:"COMMON",chance:75,css:"common",
+animals:createAnimals([
+"DOG","CAT","RABBIT","CHICKEN","DUCK",
+"PIG","COW","SHEEP","GOAT","HORSE",
+"DONKEY","MOUSE","RAT","HAMSTER","GUINEA PIG",
+"FERRET","SQUIRREL","HEDGEHOG","BAT","DEER",
+"FOX SQUIRREL","CHIPMUNK","PRAIRIE DOG","MOLE","BEAVER",
+"OTTER","SKUNK","RACCOON","OPOSSUM","LLAMA",
+"ALPACA","CAMEL","PONY","TURKEY","GOOSE",
+"SWAN","PIGEON","SPARROW","PARROT","CANARY"
+],1,4)
+},
+{
+name:"RARE",chance:20,css:"rare",
+animals:createAnimals([
+"FOX","PANDA","KOALA","WOLF","ZEBRA",
+"GIRAFFE","KANGAROO","PENGUIN","SEAL","DOLPHIN",
+"FLAMINGO","PEACOCK","OWL","EAGLE","FALCON",
+"LYNX","BOBCAT","HYENA","BADGER","WOMBAT",
+"MEERKAT","LEMUR","TAPIR","ANTEATER","ARMADILLO",
+"PORCUPINE","MOOSE","BISON","REINDEER","WILD BOAR"
+],10,6)
+},
+{
+name:"EPIC",chance:4.9998,css:"epic",
+animals:createAnimals([
+"TIGER","LION","LEOPARD","CHEETAH","JAGUAR",
+"PANTHER","GORILLA","CHIMPANZEE","ORANGUTAN","POLAR BEAR",
+"GRIZZLY BEAR","KILLER WHALE","GREAT WHITE SHARK","BLUE WHALE","GIANT SQUID",
+"KOMODO DRAGON","CROCODILE","ALLIGATOR","HIPPOPOTAMUS","RHINOCEROS",
+"ELEPHANT","SNOW LEOPARD","RED PANDA","KING COBRA","BENGAL TIGER"
+],50,26)
+},
+{
+name:"MYTHIC",chance:0.0001,css:"mythic",
+animals:createAnimals([
+"DRAGON","WYVERN","GRIFFIN","PEGASUS","PHOENIX",
+"UNICORN","KRAKEN","CERBERUS","HYDRA","BASILISK",
+"CHIMERA","MANTICORE","ROC","THUNDERBIRD","KITSUNE",
+"QILIN","GARUDA","LEVIATHAN","BEHEMOTH","FROST DRAGON"
+],500)
+},
+{
+name:"SECRET",chance:0.00009,css:"secret",
+animals:createAnimals([
+"ANCIENT DRAGON","SHADOW PHOENIX","VOID WOLF","DARK GRIFFIN","ABYSS KRAKEN",
+"ETERNAL SERPENT","CELESTIAL UNICORN","GHOST LEVIATHAN","INFERNAL TIGER","ASTRAL FOX",
+"TIME GUARDIAN","CRYSTAL HYDRA","COSMIC WHALE","STORM EMPEROR","ANCIENT KITSUNE"
+],5000)
+},
+{
+name:"SPECIAL",chance:0.00001,css:"special",
+animals:[
+{name:"CELESTIAL DRAGON",income:50000,weight:1},
+{name:"PHOENIX",income:50000,weight:1},
+{name:"DIVINE WOLF",income:50000,weight:1},
+{name:"ETERNAL TIGER",income:50000,weight:1},
+{name:"VOID SERPENT",income:50000,weight:1},
+{name:"GALAXY FOX",income:50000,weight:1},
+{name:"COSMIC LION",income:50000,weight:1},
+{name:"INFINITY EAGLE",income:50000,weight:1},
+{name:"OMEGA DRAGON",income:250000,weight:0.001,ultra:true},
+{name:"GOD OF NATURE",income:500000,weight:0.001,ultra:true}
+]
+}
 ];
+
+const allAnimals=[];
+rarities.forEach(r=>r.animals.forEach(a=>{
+a.rarity=r;
+a.key=r.name+"_"+a.name;
+allAnimals.push(a);
+}));
 
 const defaultData={
 rolls:0,luck:0,money:0,owned:{},equipped:["","",""]
@@ -147,7 +229,9 @@ let data;
 try{
 data=JSON.parse(localStorage.getItem("animalRNG")||"null");
 }catch(e){data=null}
+
 if(!data||typeof data!=="object")data={...defaultData};
+
 data.rolls=Number(data.rolls)||0;
 data.luck=Math.min(MAX_LUCK,Math.max(0,Number(data.luck)||0));
 data.money=Math.max(0,Number(data.money)||0);
@@ -163,28 +247,48 @@ update();
 }
 
 function totalFound(){
-return Object.values(data.owned).filter(x=>x>0).length;
+return allAnimals.filter(a=>(data.owned[a.key]||0)>0).length;
 }
-
-function animalKey(r,a){return r.name+"_"+a[1]}
 
 function getAnimal(key){
-for(const r of rarities){
-for(const a of r.animals){
-if(animalKey(r,a)===key)return {rarity:r,animal:a};
-}
-}
-return null;
+return allAnimals.find(a=>a.key===key);
 }
 
 function getIncome(){
 let total=0;
 for(const key of data.equipped){
-if(!key)continue;
-const found=getAnimal(key);
-if(found&&(data.owned[key]||0)>0)total+=found.animal[2];
+const a=getAnimal(key);
+if(a&&(data.owned[key]||0)>0)total+=a.income;
 }
 return total;
+}
+
+function getChances(){
+const special=BASE_SPECIAL+
+(MAX_SPECIAL-BASE_SPECIAL)*data.luck/MAX_LUCK;
+const scale=(100-special)/(100-BASE_SPECIAL);
+return rarities.map(r=>r.name==="SPECIAL"?special:r.chance*scale);
+}
+
+function individualChance(a){
+const chances=getChances();
+const rarityIndex=rarities.indexOf(a.rarity);
+const rarityChance=chances[rarityIndex];
+const totalWeight=a.rarity.animals.reduce((s,x)=>s+x.weight,0);
+return rarityChance*a.weight/totalWeight;
+}
+
+function oneIn(chance){
+if(chance<=0)return "N/A";
+const n=Math.round(100/chance);
+return "1 / "+n.toLocaleString("en-US");
+}
+
+function formatPercent(n){
+if(n<0.000001)return n.toFixed(12)+"%";
+if(n<0.001)return n.toFixed(9)+"%";
+if(n<1)return n.toFixed(6)+"%";
+return n.toFixed(4)+"%";
 }
 
 function update(){
@@ -192,50 +296,36 @@ document.getElementById("luck").textContent=data.luck.toLocaleString();
 document.getElementById("rolls").textContent=data.rolls.toLocaleString();
 document.getElementById("found").textContent=totalFound();
 document.getElementById("money").textContent="$"+Math.floor(data.money).toLocaleString();
-document.getElementById("income").textContent="$"+getIncome().toLocaleString();
-document.getElementById("bookCount").textContent=totalFound()+" / 12";
-document.getElementById("petIncome").textContent="$"+getIncome().toLocaleString()+" / 秒";
+document.getElementById("income").textContent="$"+getIncome().toLocaleString()+" / SEC";
+document.getElementById("bookCount").textContent=totalFound()+" / "+allAnimals.length;
+document.getElementById("petIncome").textContent="$"+getIncome().toLocaleString()+" / SEC";
 document.getElementById("shopLuck").textContent=data.luck.toLocaleString()+" / "+MAX_LUCK.toLocaleString();
 document.getElementById("shopCost").textContent=data.luck>=MAX_LUCK?"MAX":"$"+luckCost().toLocaleString();
 document.getElementById("buyBtn").disabled=data.luck>=MAX_LUCK||data.money<luckCost();
 document.getElementById("shopMessage").textContent=
-data.luck>=MAX_LUCK?"🎉 Luckは最大レベルです！":
-data.money<luckCost()?"お金が足りません。ペットを装備して稼ごう！":"強化できます！";
-}
-
-function getChances(){
-const special=BASE_SPECIAL+(MAX_SPECIAL-BASE_SPECIAL)*data.luck/MAX_LUCK;
-const scale=(100-special)/(100-BASE_SPECIAL);
-return rarities.map(r=>r.name==="SPECIAL"?special:r.chance*scale);
+data.luck>=MAX_LUCK?"MAXIMUM LUCK REACHED":
+data.money<luckCost()?"NOT ENOUGH MONEY":"READY TO UPGRADE";
 }
 
 function chooseAnimal(){
 const chances=getChances();
 let n=Math.random()*100;
 let sum=0;
+let selected=rarities[0];
 for(let i=0;i<rarities.length;i++){
 sum+=chances[i];
 if(n<sum){
-const r=rarities[i];
-return {rarity:r,animal:r.animals[Math.floor(Math.random()*r.animals.length)]};
+selected=rarities[i];
+break;
 }
 }
-const r=rarities[0];
-return {rarity:r,animal:r.animals[0]};
+let totalWeight=selected.animals.reduce((s,a)=>s+a.weight,0);
+let pick=Math.random()*totalWeight;
+for(const a of selected.animals){
+pick-=a.weight;
+if(pick<0)return a;
 }
-
-function formatChance(n){
-if(n<0.0001)return n.toFixed(8)+"%";
-if(n<0.01)return n.toFixed(6)+"%";
-if(n<1)return n.toFixed(4)+"%";
-return n.toFixed(4).replace(/0+$/,"").replace(/\.$/,"")+"%";
-}
-
-function makeOdds(){
-const chances=getChances();
-return rarities.map((r,i)=>
-'<div class="row"><b class="'+r.css+'">'+r.name+'</b><b>'+formatChance(chances[i])+'</b></div>'
-).join("");
+return selected.animals[0];
 }
 
 async function roll(){
@@ -245,20 +335,21 @@ const btn=document.getElementById("rollBtn");
 btn.disabled=true;
 const icon=document.getElementById("animal");
 const result=document.getElementById("result");
-result.textContent="抽選中...";
-for(let i=0;i<20;i++){
-const r=rarities[Math.floor(Math.random()*rarities.length)];
-const a=r.animals[Math.floor(Math.random()*r.animals.length)];
-icon.textContent=a[0];
-await new Promise(resolve=>setTimeout(resolve,55+i*8));
+result.textContent="ROLLING...";
+for(let i=0;i<22;i++){
+const a=allAnimals[Math.floor(Math.random()*allAnimals.length)];
+icon.textContent=a.name;
+await new Promise(resolve=>setTimeout(resolve,50+i*7));
 }
-const picked=chooseAnimal();
-const r=picked.rarity;
-const a=picked.animal;
-icon.textContent=a[0];
-result.innerHTML='<span class="'+r.css+'">'+r.name+'</span><br>'+a[1]+'<br><small>+$'+a[2]+'/秒</small>';
-const key=animalKey(r,a);
-data.owned[key]=(data.owned[key]||0)+1;
+const a=chooseAnimal();
+icon.textContent=a.name;
+result.innerHTML=
+'<span class="'+a.rarity.css+'">'+a.rarity.name+
+'</span><br>'+a.name+
+'<br><small>'+oneIn(individualChance(a))+
+' · $'+a.income+'/SEC</small>';
+
+data.owned[a.key]=(data.owned[a.key]||0)+1;
 data.rolls++;
 save();
 btn.disabled=false;
@@ -266,31 +357,63 @@ busy=false;
 }
 
 function makeBook(){
+const search=(document.getElementById("bookSearch")?.value||"").toUpperCase();
 let html="";
 for(const r of rarities){
-for(const a of r.animals){
-const key=animalKey(r,a);
-const count=data.owned[key]||0;
-html+='<div class="animal-card"><div class="emoji">'+(count?a[0]:"❔")+'</div><b class="'+r.css+'">'+(count?a[1]:"???")+'</b><small>'+r.name+'</small><small>'+(count?"所持数: "+count:"未発見")+'</small><small>+$'+a[2]+'/秒</small></div>';
+const list=r.animals.filter(a=>a.name.includes(search));
+if(!list.length)continue;
+html+='<details open><summary class="'+r.css+'">'+r.name+
+' · '+list.length+' SPECIES</summary><div class="grid">';
+for(const a of list){
+const count=data.owned[a.key]||0;
+const cls=a.ultra?"ultra":"";
+html+='<div class="animal-card '+cls+'">'+
+'<b class="'+r.css+'">'+(count?a.name:"???")+'</b>'+
+'<small>'+(count?"OWNED: "+count:"NOT DISCOVERED")+'</small>'+
+'<small>'+oneIn(individualChance(a))+'</small>'+
+'<small>$'+a.income+' / SEC</small>'+
+'</div>';
 }
+html+='</div></details>';
 }
 document.getElementById("bookGrid").innerHTML=html;
+}
+
+function makeOdds(){
+let html="";
+for(const r of rarities){
+html+='<details '+(r.name==="SPECIAL"?'open':'')+'><summary class="'+r.css+'">'+r.name+'</summary><div>';
+for(const a of r.animals){
+html+='<div class="row"><b class="'+r.css+'">'+a.name+
+(a.ultra?' ★ ULTRA RARE':'')+'</b><b>'+
+oneIn(individualChance(a))+'</b></div>';
+}
+html+='</div></details>';
+}
+return html;
+}
+
+function makeMiniOdds(){
+const chances=getChances();
+return rarities.map((r,i)=>
+'<div class="row"><b class="'+r.css+'">'+r.name+
+'</b><b>'+formatPercent(chances[i])+'</b></div>'
+).join("");
 }
 
 function makeSlots(){
 let html="";
 for(let i=0;i<3;i++){
-let options='<option value="">未装備</option>';
-for(const r of rarities){
-for(const a of r.animals){
-const key=animalKey(r,a);
-const count=data.owned[key]||0;
+let options='<option value="">EMPTY</option>';
+for(const a of allAnimals){
+const count=data.owned[a.key]||0;
 if(count>0){
-options+='<option value="'+key+'">'+a[0]+' '+a[1]+' ×'+count+' ($'+a[2]+'/秒)</option>';
+options+='<option value="'+a.key+'">'+a.name+
+' ×'+count+' ($'+a.income+'/SEC)</option>';
 }
 }
-}
-html+='<div class="slot"><b>装備スロット '+(i+1)+'</b><select id="slot'+i+'">'+options+'</select></div>';
+html+='<div class="slot"><b>SLOT '+(i+1)+'</b>'+
+'<select id="slot'+i+'">'+options+'</select></div>';
 }
 document.getElementById("slots").innerHTML=html;
 data.equipped.forEach((key,i)=>{
@@ -306,13 +429,13 @@ for(const key of next){
 if(!key)continue;
 counts[key]=(counts[key]||0)+1;
 if(counts[key]>(data.owned[key]||0)){
-alert("同じ動物を選べるのは所持数までです！");
+alert("YOU DO NOT OWN ENOUGH OF THIS ANIMAL!");
 return;
 }
 }
 data.equipped=next;
 save();
-alert("ペット編成を保存しました！");
+alert("EQUIPMENT SAVED!");
 makeSlots();
 }
 
@@ -324,14 +447,19 @@ function buyLuck(){
 if(data.luck>=MAX_LUCK)return;
 const cost=luckCost();
 if(data.money<cost){
-alert("お金が足りません！");
+alert("NOT ENOUGH MONEY!");
 return;
 }
 data.money-=cost;
 data.luck++;
 save();
-document.getElementById("miniOdds").innerHTML=makeOdds();
+refreshOdds();
+}
+
+function refreshOdds(){
+document.getElementById("miniOdds").innerHTML=makeMiniOdds();
 document.getElementById("allOdds").innerHTML=makeOdds();
+makeBook();
 }
 
 function showPage(page,button){
@@ -345,13 +473,12 @@ if(page==="pets")makeSlots();
 if(page==="odds")document.getElementById("allOdds").innerHTML=makeOdds();
 }
 
-document.getElementById("miniOdds").innerHTML=makeOdds();
+document.getElementById("miniOdds").innerHTML=makeMiniOdds();
 document.getElementById("allOdds").innerHTML=makeOdds();
 update();
 makeBook();
 makeSlots();
 
-// 装備中のペットから毎秒お金を獲得
 setInterval(()=>{
 const income=getIncome();
 if(income>0){
