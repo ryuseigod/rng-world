@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animal RNG</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10152d;color:white;font-family:Arial,"Noto Sans JP",sans-serif}
+header{background:#171e3d;padding:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid #414b83}
+.logo{font-size:26px;font-weight:900;color:#c7a3ff}
+nav{display:flex;gap:7px;flex-wrap:wrap}
+button{cursor:pointer;border:0;color:white;font-weight:bold;border-radius:12px;padding:12px 17px;background:#303c70}
+button:hover{filter:brightness(1.2)}
+nav button.active{background:#824bfa}
+main{max-width:1050px;margin:auto;padding:22px}
+.panel{background:#1b2447;border:1px solid #414d83;border-radius:18px;padding:20px;margin-bottom:18px}
+h1,h2{text-align:center}
+.hero{text-align:center;padding:30px 10px}
+.hero h1{font-size:clamp(35px,7vw,65px);margin:10px;color:#c7a3ff;text-shadow:0 0 25px #8150ff}
+.animal{font-size:100px;min-height:140px;display:flex;align-items:center;justify-content:center}
+.roll{font-size:28px;padding:18px 65px;border-radius:50px;background:linear-gradient(100deg,#783cff,#bd52ff);box-shadow:0 0 25px #884cff}
+.result{font-size:23px;font-weight:bold;margin:18px}
+.stats{display:flex;justify-content:center;gap:25px;flex-wrap:wrap;color:#c9d3ff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
+.animal-card{background:#27335d;border-radius:14px;padding:17px;text-align:center;border:1px solid #48568c}
+.animal-card .emoji{font-size:43px}
+.animal-card small{display:block;color:#c5cce7;margin-top:6px}
+.common{color:#ddd}.rare{color:#55caff}.epic{color:#d18bff}.mythic{color:#ffca55}.secret{color:#ff6464}.special{color:#83ff75}
+.odds-row{display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid #3d486d}
+.hidden{display:none!important}
+footer{text-align:center;color:#8490b9;padding:25px}
+button:disabled{opacity:.5;cursor:wait}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🐾 Animal RNG</div>
+<nav>
+<button class="active" onclick="showPage('home',this)">ホーム</button>
+<button onclick="showPage('book',this)">📖 図鑑</button>
+<button onclick="showPage('odds',this)">📊 確率</button>
+<button onclick="showPage('settings',this)">⚙ 設定</button>
+</nav>
+</header>
+<main>
+<section id="home">
+<div class="panel hero">
+<div class="stats">
+<span>🍀 Luck: <b id="luck">0</b></span>
+<span>🎟 Roll: <b id="rolls">0</b></span>
+<span>🐾 発見: <b id="found">0</b></span>
+</div>
+<h1>ANIMAL RNG</h1>
+<p>運を試して、すべての動物を集めよう！</p>
+<div class="animal" id="animal">🐾</div>
+<div class="result" id="result">準備はいい？</div>
+<button class="roll" id="rollBtn" onclick="roll()">ROLL!</button>
+<p style="color:#aab4db">1回の抽選は無料！</p>
+</div>
+<div class="panel">
+<h2>🌟 レア度別確率</h2>
+<div id="miniOdds"></div>
+</div>
+</section>
+
+<section id="book" class="hidden">
+<div class="panel">
+<h1>📖 ANIMAL図鑑</h1>
+<p style="text-align:center">入手した動物を確認しよう！</p>
+<h2 id="bookCount">0 / 12</h2>
+<div class="grid" id="bookGrid"></div>
+</div>
+</section>
+
+<section id="odds" class="hidden">
+<div class="panel">
+<h1>📊 排出確率</h1>
+<div id="allOdds"></div>
+</div>
+</section>
+
+<section id="settings" class="hidden">
+<div class="panel">
+<h1>⚙ 設定</h1>
+<p>このブラウザにゲームデータが自動保存されます。</p>
+<button onclick="resetData()" style="background:#a52e4b">データをリセット</button>
+</div>
+</section>
+</main>
+<footer>ANIMAL RNG · Collect Your Animals!</footer>
+
+<script>
+const rarities=[
+{name:"COMMON",chance:75,css:"common",animals:[["🐶","DOG"],["🐱","CAT"],["🐰","RABBIT"],["🐔","CHICKEN"]]},
+{name:"RARE",chance:20,css:"rare",animals:[["🦊","FOX"],["🐼","PANDA"]]},
+{name:"EPIC",chance:4.9998,css:"epic",animals:[["🐯","TIGER"],["🦁","LION"]]},
+{name:"MYTHIC",chance:0.0001,css:"mythic",animals:[["🐉","DRAGON"]]},
+{name:"SECRET",chance:0.00009,css:"secret",animals:[["🦄","UNICORN"]]},
+{name:"SPECIAL",chance:0.00001,css:"special",animals:[["🐲","CELESTIAL DRAGON"]]}
+];
+
+let data=JSON.parse(localStorage.getItem("animalRNG")||'{"rolls":0,"luck":0,"owned":{}}');
+let busy=false;
+
+function save(){
+localStorage.setItem("animalRNG",JSON.stringify(data));
+update();
+}
+
+function totalFound(){
+return Object.values(data.owned).filter(x=>x>0).length;
+}
+
+function update(){
+document.getElementById("luck").textContent=data.luck;
+document.getElementById("rolls").textContent=data.rolls;
+document.getElementById("found").textContent=totalFound();
+document.getElementById("bookCount").textContent=totalFound()+" / 12";
+}
+
+function getOdds(){
+return rarities.map(r=>r.chance);
+}
+
+function chooseAnimal(){
+let n=Math.random()*100;
+let sum=0;
+for(let r of rarities){
+sum+=r.chance;
+if(n<sum){
+return {rarity:r,animal:r.animals[Math.floor(Math.random()*r.animals.length)]};
+}
+}
+return {rarity:rarities[0],animal:rarities[0].animals[0]};
+}
+
+async function roll(){
+if(busy)return;
+busy=true;
+let btn=document.getElementById("rollBtn");
+btn.disabled=true;
+let icon=document.getElementById("animal");
+let result=document.getElementById("result");
+result.textContent="抽選中...";
+for(let i=0;i<18;i++){
+let r=rarities[Math.floor(Math.random()*rarities.length)];
+let a=r.animals[Math.floor(Math.random()*r.animals.length)];
+icon.textContent=a[0];
+await new Promise(resolve=>setTimeout(resolve,65+i*9));
+}
+let picked=chooseAnimal();
+let r=picked.rarity;
+let a=picked.animal;
+icon.textContent=a[0];
+result.innerHTML='<span class="'+r.css+'">'+r.name+'</span><br>'+a[1];
+let key=r.name+"_"+a[1];
+data.owned[key]=(data.owned[key]||0)+1;
+data.rolls++;
+save();
+btn.disabled=false;
+busy=false;
+}
+
+function makeOdds(){
+return rarities.map(r=>
+'<div class="odds-row"><b class="'+r.css+'">'+r.name+'</b><b>'+r.chance+'%</b></div>'
+).join("");
+}
+
+function makeBook(){
+let html="";
+for(let r of rarities){
+for(let a of r.animals){
+let key=r.name+"_"+a[1];
+let count=data.owned[key]||0;
+html+='<div class="animal-card"><div class="emoji">'+(count?a[0]:"❔")+'</div><b class="'+r.css+'">'+(count?a[1]:"???")+'</b><small>'+r.name+'</small><small>'+(count?"所持数: "+count:"未発見")+'</small></div>';
+}
+}
+document.getElementById("bookGrid").innerHTML=html;
+}
+
+function showPage(page,button){
+["home","book","odds","settings"].forEach(id=>{
+document.getElementById(id).classList.toggle("hidden",id!==page);
+});
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+if(page==="book")makeBook();
+}
+
+function resetData(){
+if(confirm("本当にすべてのデータを消しますか？")){
+data={rolls:0,luck:0,owned:{}};
+save();
+makeBook();
+document.getElementById("animal").textContent="🐾";
+document.getElementById("result").textContent="準備はいい？";
+}
+}
+
+document.getElementById("miniOdds").innerHTML=makeOdds();
+document.getElementById("allOdds").innerHTML=makeOdds();
+update();
+makeBook();
+</script>
+</body>
+</html>
